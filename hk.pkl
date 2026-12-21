@@ -1,0 +1,38 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+hooks {
+  ["pre-commit"] {
+    fix = false
+    stage = false
+    steps {
+      ["oxfmt"] = (Builtins.oxfmt) {
+        prefix = List("npx", "--no-install", "--")
+      }
+      ["oxlint"] = (Builtins.ox_lint) {
+        prefix = List("npx", "--no-install", "--")
+        check = new Command {
+          argv = List("oxlint", "--deny-warnings", "{{files}}")
+        }
+      }
+    }
+  }
+  ["commit-msg"] {
+    fix = false
+    steps {
+      ["commitlint"] = new Step {
+        prefix = List("npx", "--no-install", "--")
+        check = new Command {
+          argv = List("commitlint", "--edit", "{{commit_msg_file}}")
+        }
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+      }
+    }
+  }
+}

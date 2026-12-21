@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "bootstrap-sha": "d05d430fb2055d0280c5ec88259e9099122c1a39",
+  "packages": {
+    ".": {
+      "release-type": "simple",
+      "initial-version": "0.1.0"
+    }
+  }
+}

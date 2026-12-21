@@ -1,0 +1,380 @@
+openapi: 3.0.0
+info:
+  title: Calendar Calls API
+  version: 0.0.0
+tags:
+  - name: MeetingTypes
+  - name: Bookings
+paths:
+  /api/bookings:
+    post:
+      operationId: createBooking
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDataResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - Bookings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+  /api/bookings/upcoming:
+    get:
+      operationId: listUpcomingBookings
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpcomingBookingListResponse'
+      tags:
+        - Bookings
+  /api/meeting-types:
+    post:
+      operationId: createMeetingType
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeDataResponse'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - MeetingTypes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMeetingTypeRequest'
+    get:
+      operationId: listMeetingTypes
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeListResponse'
+      tags:
+        - MeetingTypes
+  /api/meeting-types/{id}/slots:
+    get:
+      operationId: getMeetingTypeSlots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotsCalendarResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      tags:
+        - MeetingTypes
+components:
+  schemas:
+    Booking:
+      type: object
+      required:
+        - id
+        - meetingTypeId
+        - start
+        - end
+        - guest
+        - createdAt
+      properties:
+        id:
+          type: string
+        meetingTypeId:
+          type: string
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        guest:
+          $ref: '#/components/schemas/Guest'
+        createdAt:
+          type: string
+          format: date-time
+    BookingDataResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/Booking'
+    BookingWindow:
+      type: object
+      required:
+        - startDate
+        - endDateExclusive
+      properties:
+        startDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        endDateExclusive:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+    CalendarDay:
+      type: object
+      required:
+        - date
+        - slots
+      properties:
+        date:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+    CreateBookingRequest:
+      type: object
+      required:
+        - meetingTypeId
+        - start
+        - guest
+      properties:
+        meetingTypeId:
+          type: string
+        start:
+          type: string
+          format: date-time
+        guest:
+          $ref: '#/components/schemas/Guest'
+    CreateMeetingTypeRequest:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - durationMinutes
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 540
+    ErrorCode:
+      type: string
+      enum:
+        - INVALID_JSON
+        - VALIDATION_ERROR
+        - MEETING_TYPE_ALREADY_EXISTS
+        - MEETING_TYPE_NOT_FOUND
+        - SLOT_OUTSIDE_WINDOW
+        - SLOT_OUTSIDE_WORKING_HOURS
+        - SLOT_NOT_ON_GRID
+        - SLOT_IN_PAST
+        - SLOT_CONFLICT
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+    Guest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          maxLength: 254
+          format: email
+    MeetingType:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - durationMinutes
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 540
+    MeetingTypeDataResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/MeetingType'
+    MeetingTypeListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingType'
+    Slot:
+      type: object
+      required:
+        - start
+        - end
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+    SlotsCalendar:
+      type: object
+      required:
+        - timeZone
+        - window
+        - days
+      properties:
+        timeZone:
+          type: string
+        window:
+          $ref: '#/components/schemas/BookingWindow'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarDay'
+    SlotsCalendarResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          $ref: '#/components/schemas/SlotsCalendar'
+    UpcomingBooking:
+      type: object
+      required:
+        - id
+        - meetingType
+        - start
+        - end
+        - guest
+        - createdAt
+      properties:
+        id:
+          type: string
+        meetingType:
+          $ref: '#/components/schemas/MeetingType'
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        guest:
+          $ref: '#/components/schemas/Guest'
+        createdAt:
+          type: string
+          format: date-time
+    UpcomingBookingListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpcomingBooking'

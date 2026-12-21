@@ -1,0 +1,24 @@
+{
+  "name": "calendar-calls",
+  "private": true,
+  "scripts": {
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "contract:generate": "node scripts/contract.mjs generate",
+    "contract:check": "node scripts/contract.mjs check",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "1.66.1",
+    "@typespec/compiler": "1.19.0",
+    "@typespec/http": "1.19.0",
+    "@typespec/openapi3": "1.19.0",
+    "orval": "8.54.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "yaml": "2.9.1"
+  }
+}

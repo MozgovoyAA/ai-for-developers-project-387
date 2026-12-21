@@ -1,0 +1,64 @@
+[settings]
+experimental = true
+
+[tools]
+actionlint = "1.7.12"
+hk = "2.17.0"
+node = "26.15.1"
+pitchfork = "2.39.0"
+pkl = "0.33.2"
+
+[tasks.install]
+description = "Установить зависимости всех частей репозитория"
+run = ["npm ci", "npm ci --prefix frontend", "npm ci --prefix backend"]
+
+[tasks."contract:generate"]
+description = "Сгенерировать OpenAPI, клиентский SDK и серверные артефакты из TypeSpec"
+run = "npm run contract:generate"
+
+[tasks."contract:check"]
+description = "Проверить чистую генерацию контракта и расхождения в генерируемых каталогах"
+run = "npm run contract:check"
+
+[tasks.lint]
+description = "Линтер Oxlint"
+run = "npm run lint"
+wait_for = ["contract:check"]
+
+[tasks."lint:actions"]
+description = "Проверка GitHub Actions workflow через actionlint"
+run = "actionlint"
+wait_for = ["contract:check"]
+
+[tasks."format:check"]
+description = "Проверка форматирования Oxfmt"
+run = "npm run format:check"
+wait_for = ["contract:check"]
+
+[tasks.build]
+description = "Сборка фронтенда и бекенда"
+run = ["npm run build --prefix frontend", "npm run build --prefix backend"]
+wait_for = ["contract:check"]
+
+[tasks.test]
+description = "Unit-, компонентные и API-тесты бекенда и фронтенда"
+run = ["npm test --prefix backend", "npm test --prefix frontend"]
+wait_for = ["contract:check"]
+
+[tasks."test:e2e"]
+description = "Playwright E2E с реальным бекендом и собранным фронтендом"
+run = "npm run test:e2e"
+depends = ["build"]
+wait_for = ["contract:check"]
+
+[tasks.check]
+description = "Все проверки: контракт, линтер, actionlint, форматирование, сборка, тесты, E2E"
+depends = ["contract:check", "lint", "lint:actions", "format:check", "build", "test", "test:e2e"]
+
+[daemons.backend]
+run = "exec npm run dev --prefix backend"
+ready_http = "http://127.0.0.1:3000/health"
+
+[daemons.frontend]
+run = "exec npm run dev --prefix frontend"
+ready_http = "http://127.0.0.1:5173/"
