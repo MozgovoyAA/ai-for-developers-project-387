@@ -7,7 +7,7 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:3100',
-    trace: 'retain-on-failure',
+    trace: process.env.PLAYWRIGHT_TRACE === 'on' ? 'on' : 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   outputDir: 'test-results',
