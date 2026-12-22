@@ -158,6 +158,7 @@ test('Владелец ищет предстоящие встречи по им�
 
   await page.getByRole('button', { name: 'Очистить поиск' }).click()
   await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
   await expect(mariaCard).toBeVisible()
   await expect(petrCard).toBeVisible()
   expect(upcomingRequests).toHaveLength(0)

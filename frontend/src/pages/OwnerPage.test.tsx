@@ -251,6 +251,25 @@ describe('Поиск предстоящих встреч по имени Гос�
     expect(screen.queryByRole('button', { name: 'Очистить поиск' })).not.toBeInTheDocument()
     expect(mockedListUpcomingBookings).toHaveBeenCalledTimes(1)
   })
+
+  it('возвращает фокус в поле поиска после нажатия «Очистить поиск»', async () => {
+    const user = userEvent.setup()
+    renderOwnerPage()
+
+    expect(await screen.findByText('Иван Смирнов')).toBeInTheDocument()
+    const search = screen.getByRole('textbox', { name: 'Поиск по имени гостя' })
+
+    await user.type(search, 'анна')
+    const clearButton = screen.getByRole('button', { name: 'Очистить поиск' })
+    clearButton.focus()
+    expect(clearButton).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+
+    expect(search).toHaveValue('')
+    expect(screen.queryByRole('button', { name: 'Очистить поиск' })).not.toBeInTheDocument()
+    expect(search).toHaveFocus()
+  })
 })
 
 describe('Расширенные правила поиска предстоящих встреч', () => {

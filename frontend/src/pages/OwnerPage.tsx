@@ -16,7 +16,7 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { ApiError, createMeetingType, listUpcomingBookings } from '../api/client'
 import { PageLayout } from '../components/PageLayout'
@@ -44,6 +44,7 @@ export function OwnerPage() {
   const [upcomingState, setUpcomingState] = useState<UpcomingState>({ status: 'loading' })
   const [upcomingReloadKey, setUpcomingReloadKey] = useState(0)
   const [searchQuery, setSearchQuery] = useState('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let active = true
@@ -81,6 +82,11 @@ export function OwnerPage() {
             normalizeSearchValue(booking.guest.name).includes(normalizedQuery),
           )
       : []
+
+  function handleClearSearch() {
+    setSearchQuery('')
+    searchInputRef.current?.focus()
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -232,13 +238,14 @@ export function OwnerPage() {
                 <>
                   <Group align="flex-end" gap="sm" wrap="nowrap">
                     <TextInput
+                      ref={searchInputRef}
                       label="Поиск по имени гостя"
                       value={searchQuery}
                       onChange={(event) => setSearchQuery(event.currentTarget.value)}
                       style={{ flex: 1 }}
                     />
                     {searchQuery.length > 0 && (
-                      <Button variant="light" onClick={() => setSearchQuery('')}>
+                      <Button variant="light" onClick={handleClearSearch}>
                         Очистить поиск
                       </Button>
                     )}
