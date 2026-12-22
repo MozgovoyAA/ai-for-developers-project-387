@@ -32,6 +32,30 @@ function normalizeSearchValue(value: string) {
   return value.trim().toLowerCase().replace(/ё/g, 'е')
 }
 
+function formatBookingsCount(count: number) {
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 === 1 && mod100 !== 11) {
+    return `${count} встреча`
+  }
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} встречи`
+  }
+  return `${count} встреч`
+}
+
+const visuallyHiddenStyle = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+} as const
+
 export function OwnerPage() {
   const [id, setId] = useState('')
   const [name, setName] = useState('')
@@ -250,13 +274,23 @@ export function OwnerPage() {
                       </Button>
                     )}
                   </Group>
-                  {filteredBookings.length === 0 ? (
-                    <Paper withBorder radius="lg" p="xl">
-                      <Text ta="center" size="lg" c="dimmed">
-                        Встречи по запросу не найдены
-                      </Text>
-                    </Paper>
-                  ) : (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    style={filteredBookings.length === 0 ? undefined : visuallyHiddenStyle}
+                  >
+                    {filteredBookings.length === 0 ? (
+                      <Paper withBorder radius="lg" p="xl">
+                        <Text ta="center" size="lg" c="dimmed">
+                          Встречи по запросу не найдены
+                        </Text>
+                      </Paper>
+                    ) : (
+                      `Найдено: ${formatBookingsCount(filteredBookings.length)}`
+                    )}
+                  </div>
+                  {filteredBookings.length > 0 && (
                     <Stack
                       component="ul"
                       aria-label="Список предстоящих встреч"

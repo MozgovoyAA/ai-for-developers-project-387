@@ -454,6 +454,24 @@ describe('Расширенные правила поиска предстоящ�
     expect(screen.queryByRole('textbox', { name: 'Поиск по имени гостя' })).not.toBeInTheDocument()
   })
 
+  it('объявляет изменение результатов поиска через ARIA live region и не перемещает фокус', async () => {
+    const { user, search } = await renderWithSearch()
+
+    const status = screen.getByRole('status')
+    expect(status).toHaveAttribute('aria-live', 'polite')
+    expect(status).toHaveTextContent('Найдено: 4 встречи')
+
+    await user.type(search, 'Неизвестный')
+    expect(screen.getByRole('status')).toHaveTextContent('Встречи по запросу не найдены')
+    expect(search).toHaveFocus()
+
+    await user.clear(search)
+    await user.type(search, 'алёна')
+    expect(screen.getByRole('status')).toHaveTextContent('Найдено: 1 встреча')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Встречи по запросу не найдены')
+    expect(search).toHaveFocus()
+  })
+
   it('не сохраняет поиск в URL, localStorage и между открытиями страницы', async () => {
     const user = userEvent.setup()
     window.localStorage.clear()
