@@ -162,3 +162,54 @@ test('Владелец ищет предстоящие встречи по им�
   await expect(petrCard).toBeVisible()
   expect(upcomingRequests).toHaveLength(0)
 })
+
+test('Владелец видит отсутствие совпадений и возвращает список изменением или очисткой поиска', async ({
+  browser,
+  page,
+}) => {
+  await createMeetingType(page, {
+    id: 'search-empty-call',
+    name: 'Поиск без результата',
+    description: 'Проверка отсутствия совпадений',
+    durationMinutes: '30',
+  })
+  await bookFirstAvailableSlot(
+    browser,
+    'Поиск без результата',
+    'Елена Соколова',
+    'elena.search@example.com',
+  )
+  await bookFirstAvailableSlot(
+    browser,
+    'Поиск без результата',
+    'Дмитрий Орлов',
+    'dmitry.search@example.com',
+  )
+
+  await page.goto('/owner')
+  const list = page.getByRole('list', { name: 'Список предстоящих встреч' })
+  const elenaCard = list.getByRole('listitem').filter({ hasText: 'elena.search@example.com' })
+  const dmitryCard = list.getByRole('listitem').filter({ hasText: 'dmitry.search@example.com' })
+  const search = page.getByRole('textbox', { name: 'Поиск по имени гостя' })
+  await expect(search).toBeVisible()
+  await expect(elenaCard).toHaveCount(1)
+  await expect(dmitryCard).toHaveCount(1)
+
+  await search.fill('Неизвестный')
+  await expect(page.getByText('Встречи по запросу не найдены')).toBeVisible()
+  await expect(search).toBeVisible()
+  await expect(search).toHaveValue('Неизвестный')
+  await expect(page.getByRole('button', { name: 'Очистить поиск' })).toBeVisible()
+  await expect(elenaCard).toHaveCount(0)
+  await expect(dmitryCard).toHaveCount(0)
+
+  await search.fill('дмитрий')
+  await expect(page.getByText('Встречи по запросу не найдены')).toHaveCount(0)
+  await expect(dmitryCard).toBeVisible()
+  await expect(elenaCard).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Очистить поиск' }).click()
+  await expect(search).toHaveValue('')
+  await expect(elenaCard).toBeVisible()
+  await expect(dmitryCard).toBeVisible()
+})
