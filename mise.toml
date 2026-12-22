@@ -41,8 +41,8 @@ run = ["npm run build --prefix frontend", "npm run build --prefix backend"]
 wait_for = ["contract:check"]
 
 [tasks.test]
-description = "Unit-, компонентные и API-тесты бекенда и фронтенда"
-run = ["npm test --prefix backend", "npm test --prefix frontend"]
+description = "Unit-, компонентные, API-тесты бекенда и фронтенда, тесты скриптов"
+run = ["npm test --prefix backend", "npm test --prefix frontend", "npm run test:scripts"]
 wait_for = ["contract:check"]
 
 [tasks."test:e2e"]
