@@ -39,6 +39,7 @@ export function OwnerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [upcomingState, setUpcomingState] = useState<UpcomingState>({ status: 'loading' })
   const [upcomingReloadKey, setUpcomingReloadKey] = useState(0)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     let active = true
@@ -66,6 +67,16 @@ export function OwnerPage() {
       active = false
     }
   }, [upcomingReloadKey])
+
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const filteredBookings =
+    upcomingState.status === 'success'
+      ? normalizedQuery === ''
+        ? upcomingState.bookings
+        : upcomingState.bookings.filter((booking) =>
+            booking.guest.name.toLowerCase().includes(normalizedQuery),
+          )
+      : []
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -214,83 +225,100 @@ export function OwnerPage() {
               )}
 
               {upcomingState.status === 'success' && upcomingState.bookings.length > 0 && (
-                <Stack
-                  component="ul"
-                  aria-label="Список предстоящих встреч"
-                  gap="md"
-                  style={{ listStyle: 'none', padding: 0, margin: 0 }}
-                >
-                  {upcomingState.bookings.map((booking) => (
-                    <Card
-                      component="li"
-                      key={booking.id}
-                      withBorder
-                      shadow="xs"
-                      padding="md"
-                      radius="lg"
-                    >
-                      <Stack gap="sm">
-                        <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
-                          <Stack gap={2}>
-                            <Title order={3} size="h4">
-                              {booking.meetingType.name}
-                            </Title>
-                            <Text size="sm" c="dimmed">
-                              {booking.meetingType.description}
-                            </Text>
-                          </Stack>
-                          <Badge variant="light" radius="xl" style={{ flexShrink: 0 }}>
-                            {formatDuration(booking.meetingType.durationMinutes)}
-                          </Badge>
-                        </Group>
+                <>
+                  <Group align="flex-end" gap="sm" wrap="nowrap">
+                    <TextInput
+                      label="Поиск по имени гостя"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.currentTarget.value)}
+                      style={{ flex: 1 }}
+                    />
+                    {searchQuery.length > 0 && (
+                      <Button variant="light" onClick={() => setSearchQuery('')}>
+                        Очистить поиск
+                      </Button>
+                    )}
+                  </Group>
+                  <Stack
+                    component="ul"
+                    aria-label="Список предстоящих встреч"
+                    gap="md"
+                    style={{ listStyle: 'none', padding: 0, margin: 0 }}
+                  >
+                    {filteredBookings.map((booking) => (
+                      <Card
+                        component="li"
+                        key={booking.id}
+                        withBorder
+                        shadow="xs"
+                        padding="md"
+                        radius="lg"
+                      >
+                        <Stack gap="sm">
+                          <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
+                            <Stack gap={2}>
+                              <Title order={3} size="h4">
+                                {booking.meetingType.name}
+                              </Title>
+                              <Text size="sm" c="dimmed">
+                                {booking.meetingType.description}
+                              </Text>
+                            </Stack>
+                            <Badge variant="light" radius="xl" style={{ flexShrink: 0 }}>
+                              {formatDuration(booking.meetingType.durationMinutes)}
+                            </Badge>
+                          </Group>
 
-                        <Divider />
+                          <Divider />
 
-                        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-                          <Stack gap={2}>
-                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-                              Начало
-                            </Text>
-                            <Text size="sm">
-                              <time dateTime={booking.start}>
-                                {formatOwnerDateTime(booking.start)}
-                              </time>
-                            </Text>
-                          </Stack>
-                          <Stack gap={2}>
-                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-                              Окончание
-                            </Text>
-                            <Text size="sm">
-                              <time dateTime={booking.end}>{formatOwnerDateTime(booking.end)}</time>
-                            </Text>
-                          </Stack>
-                          <Stack gap={2}>
-                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-                              Гость
-                            </Text>
-                            <Text size="sm" fw={500}>
-                              {booking.guest.name}
-                            </Text>
-                            <Text size="sm" c="dimmed">
-                              {booking.guest.email}
-                            </Text>
-                          </Stack>
-                          <Stack gap={2}>
-                            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-                              Создано
-                            </Text>
-                            <Text size="sm">
-                              <time dateTime={booking.createdAt}>
-                                {formatOwnerDateTime(booking.createdAt)}
-                              </time>
-                            </Text>
-                          </Stack>
-                        </SimpleGrid>
-                      </Stack>
-                    </Card>
-                  ))}
-                </Stack>
+                          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                            <Stack gap={2}>
+                              <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+                                Начало
+                              </Text>
+                              <Text size="sm">
+                                <time dateTime={booking.start}>
+                                  {formatOwnerDateTime(booking.start)}
+                                </time>
+                              </Text>
+                            </Stack>
+                            <Stack gap={2}>
+                              <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+                                Окончание
+                              </Text>
+                              <Text size="sm">
+                                <time dateTime={booking.end}>
+                                  {formatOwnerDateTime(booking.end)}
+                                </time>
+                              </Text>
+                            </Stack>
+                            <Stack gap={2}>
+                              <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+                                Гость
+                              </Text>
+                              <Text size="sm" fw={500}>
+                                {booking.guest.name}
+                              </Text>
+                              <Text size="sm" c="dimmed">
+                                {booking.guest.email}
+                              </Text>
+                            </Stack>
+                            <Stack gap={2}>
+                              <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+                                Создано
+                              </Text>
+                              <Text size="sm">
+                                <time dateTime={booking.createdAt}>
+                                  {formatOwnerDateTime(booking.createdAt)}
+                                </time>
+                              </Text>
+                            </Stack>
+                          </SimpleGrid>
+                        </Stack>
+                      </Card>
+                    ))}
+                  </Stack>
+                </>
               )}
             </Stack>
           </Grid.Col>
