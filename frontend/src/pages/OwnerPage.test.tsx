@@ -155,6 +155,104 @@ describe('Предстоящие встречи Владельца', () => {
   })
 })
 
+describe('Поиск предстоящих встреч по имени Гостя', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockedListUpcomingBookings.mockResolvedValue({
+      status: 200,
+      data: {
+        data: [
+          upcomingBooking({
+            id: 'booking-ivan',
+            guest: { name: 'Иван Смирнов', email: 'ivan.smirnov@example.com' },
+          }),
+          upcomingBooking({
+            id: 'booking-anna',
+            guest: { name: 'Анна Петрова', email: 'anna.petrova@example.com' },
+          }),
+          upcomingBooking({
+            id: 'booking-maria',
+            guest: { name: 'Мария Смирнова', email: 'maria.smirnova@example.com' },
+          }),
+        ],
+      },
+      headers: new Headers(),
+    })
+  })
+
+  function listItems() {
+    return screen.getAllByRole('listitem')
+  }
+
+  it('показывает поле поиска и мгновенно фильтрует список по подстроке имени без учёта регистра', async () => {
+    const user = userEvent.setup()
+    renderOwnerPage()
+
+    expect(await screen.findByText('Иван Смирнов')).toBeInTheDocument()
+    const search = screen.getByRole('textbox', { name: 'Поиск по имени гостя' })
+
+    await user.type(search, 'СМИРН')
+
+    expect(listItems()).toHaveLength(2)
+    expect(screen.getByText('Иван Смирнов')).toBeInTheDocument()
+    expect(screen.getByText('Мария Смирнова')).toBeInTheDocument()
+    expect(screen.queryByText('Анна Петрова')).not.toBeInTheDocument()
+    expect(screen.queryByText('anna.petrova@example.com')).not.toBeInTheDocument()
+    expect(mockedListUpcomingBookings).toHaveBeenCalledTimes(1)
+  })
+
+  it('сохраняет порядок встреч из ответа сервера при фильтрации', async () => {
+    const user = userEvent.setup()
+    renderOwnerPage()
+
+    expect(await screen.findByText('Иван Смирнов')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Поиск по имени гостя' }), 'смирн')
+
+    const items = listItems()
+    expect(items).toHaveLength(2)
+    expect(items[0]).toHaveTextContent('Иван Смирнов')
+    expect(items[1]).toHaveTextContent('Мария Смирнова')
+  })
+
+  it('показывает полный список при пустом запросе и запросе из одних пробелов', async () => {
+    const user = userEvent.setup()
+    renderOwnerPage()
+
+    expect(await screen.findByText('Иван Смирнов')).toBeInTheDocument()
+    const search = screen.getByRole('textbox', { name: 'Поиск по имени гостя' })
+
+    await user.type(search, '   ')
+    expect(listItems()).toHaveLength(3)
+
+    await user.clear(search)
+    expect(listItems()).toHaveLength(3)
+  })
+
+  it('очищает поиск по кнопке и возвращает полный список без новых запросов к серверу', async () => {
+    const user = userEvent.setup()
+    renderOwnerPage()
+
+    expect(await screen.findByText('Иван Смирнов')).toBeInTheDocument()
+    const search = screen.getByRole('textbox', { name: 'Поиск по имени гостя' })
+    expect(screen.queryByRole('button', { name: 'Очистить поиск' })).not.toBeInTheDocument()
+
+    await user.type(search, 'анна')
+    expect(listItems()).toHaveLength(1)
+    expect(screen.getByText('Анна Петрова')).toBeInTheDocument()
+
+    const clearButton = screen.getByRole('button', { name: 'Очистить поиск' })
+    await user.click(clearButton)
+
+    expect(search).toHaveValue('')
+    expect(listItems()).toHaveLength(3)
+    expect(screen.getByText('Иван Смирнов')).toBeInTheDocument()
+    expect(screen.getByText('Анна Петрова')).toBeInTheDocument()
+    expect(screen.getByText('Мария Смирнова')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Очистить поиск' })).not.toBeInTheDocument()
+    expect(mockedListUpcomingBookings).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('Интерфейс Владельца', () => {
   beforeEach(() => {
     vi.clearAllMocks()
