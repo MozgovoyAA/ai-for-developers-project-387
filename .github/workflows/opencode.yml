@@ -457,9 +457,9 @@ jobs:
           esac
           {
             printf '**Статус:** нужен человек\n\n'
-            printf '**Причина:** `%s`\n\n' "$reason"
+            printf '**Причина:** \x60%s\x60\n\n' "$reason"
             printf '%s\n\n' "$detail"
-            printf '**SHA:** `%s`\n\n' "${head_sha:-unknown}"
+            printf '**SHA:** \x60%s\x60\n\n' "${head_sha:-unknown}"
             printf '**Логи:** %s/%s/actions/runs/%s\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
             printf '<!-- opencode-status:%s:%s -->\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
           } > "$RUNNER_TEMP/opencode-status.md"

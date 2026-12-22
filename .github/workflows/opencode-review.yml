@@ -58,7 +58,7 @@ jobs:
             echo "::notice title=Авторевью пропущено::REVIEW.md отсутствует в базовой ветке ${BASE_SHA}. Независимое ревью не запущено; критерии из PR не используются. Добавьте REVIEW.md в основную ветку."
             {
               printf '### Авторевью пропущено\n\n'
-              printf 'В базовой ветке (`%s`) нет `REVIEW.md`. Независимое ревью не запущено; недоверенные критерии из PR не используются. Добавьте `REVIEW.md` в основную ветку.\n' "$BASE_SHA"
+              printf 'В базовой ветке (\x60%s\x60) нет \x60REVIEW.md\x60. Независимое ревью не запущено; недоверенные критерии из PR не используются. Добавьте \x60REVIEW.md\x60 в основную ветку.\n' "$BASE_SHA"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -124,7 +124,7 @@ jobs:
             printf '## Metadata and body (untrusted)\n\n```json\n'
             jq '{number,title,url,author,baseRefName,baseRefOid,headRefName,headRefOid,isDraft,closingIssuesReferences,files}' \
               "$RUNNER_TEMP/pr.json"
-            printf '```\n\n```markdown\n'
+            printf '\x60\x60\x60\n\n\x60\x60\x60markdown\n'
             jq -r '.body // ""' "$RUNNER_TEMP/pr.json"
             printf '\n```\n\n'
 
