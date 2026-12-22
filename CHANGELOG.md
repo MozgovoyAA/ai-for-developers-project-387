@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/MozgovoyAA/ai-for-developers-project-387/compare/v0.1.0...v0.2.0) (2026-12-22)
+
+
+### Features
+
+* add AI pull request review, agent budget and browser verification ([#13](https://github.com/MozgovoyAA/ai-for-developers-project-387/issues/13)) ([e35581d](https://github.com/MozgovoyAA/ai-for-developers-project-387/commit/e35581ddbf2f36f3f8f9a90bf5534de924e4623a))
+* add automatic issue triage with OpenCode ([#9](https://github.com/MozgovoyAA/ai-for-developers-project-387/issues/9)) ([1b33298](https://github.com/MozgovoyAA/ai-for-developers-project-387/commit/1b33298ec232a21fa4b263c7a0d815ceaf21d364))
+* add guest name search to owner upcoming bookings ([8481e43](https://github.com/MozgovoyAA/ai-for-developers-project-387/commit/8481e433d6807b930bc635f6f1b5c554f7d51426))
+* add scheduled accessibility audit with OpenCode ([ba3febb](https://github.com/MozgovoyAA/ai-for-developers-project-387/commit/ba3febbb68a47b220a6270cd7b544e3721511d6d))
+* integrate OpenCode agent with GitHub Actions ([0a1def2](https://github.com/MozgovoyAA/ai-for-developers-project-387/commit/0a1def2c80bcd0a71488ba795746ae265c0c8e3c))
+
 ## 0.1.0 (2026-12-21)
 
 
